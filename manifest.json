@@ -1,0 +1,24 @@
+{
+  "name": "Dunia Edukasi Irsyad",
+  "short_name": "Edukasi Irsyad",
+  "description": "Aplikasi bermain sambil belajar interaktif untuk anak",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#bae6fd",
+  "theme_color": "#38bdf8",
+  "icons": [
+    {
+      "src": "irsyad.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "irsyad.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
