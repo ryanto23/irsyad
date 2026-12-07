@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dunia Edukasi Irsyad</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#38bdf8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Edukasi Irsyad" />
+  <link rel="apple-touch-icon" href="irsyad.jpeg" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { 
+      width: 100%; 
+      max-width: 100%; 
+      overflow-x: hidden; 
+      background: linear-gradient(180deg, #bae6fd 0%, #fef08a 55%, #fed7aa 100%); 
+      min-height: 100dvh; 
+      color: #1e293b; 
+    }
+    body { 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+    }
+    body.mode-beranda {
+      height: 100dvh;
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
+
+    header { 
+      width: 100%; 
+      background: #ffffff; 
+      padding: clamp(8px, 1.5dvh, 12px) 14px; 
+      text-align: center; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+      border-bottom: 4px solid #38bdf8; 
+      position: sticky; 
+      top: 0; 
+      z-index: 20; 
+      flex-shrink: 0;
+    }
+    header h1 { font-size: clamp(1.1rem, 2.5dvh, 1.45rem); color: #0284c7; line-height: 1.2; }
+
+    .container { 
+      width: 100%; 
+      max-width: 580px; 
+      margin: 0 auto; 
+      padding: 10px 12px; 
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    body.mode-beranda .container {
+      height: 100%;
+      overflow: hidden;
+      padding: clamp(6px, 1.2dvh, 12px) 10px;
+      gap: clamp(6px, 1.2dvh, 10px);
+    }
+
+    .card { 
+      width: 100%; 
+      background: #ffffff; 
+      border-radius: 22px; 
+      padding: 16px 14px; 
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08); 
+      border: 3px solid #e2e8f0; 
+      margin-bottom: 12px; 
+      text-align: center; 
+      animation: popIn 0.25s ease; 
+    }
+    @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes slideUp { 0% { transform: translateY(100%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    .anim-bounce { display: inline-block; animation: bounce 1.8s infinite; }
+
+    /* Kartu Profil Ringkas di Beranda */
+    .hero-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: clamp(8px, 1.4dvh, 14px) 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.07);
+      border: 3px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      flex-shrink: 0;
+      animation: popIn 0.25s ease;
+    }
+    .hero-avatar {
+      width: clamp(52px, 7.5dvh, 74px);
+      height: clamp(52px, 7.5dvh, 74px);
+      object-fit: cover;
+      object-position: top;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 4px 10px rgba(2,132,199,0.25);
+      background: #e0f2fe;
+      flex-shrink: 0;
+    }
+    .hero-text h2 {
+      color: #0284c7;
+      font-size: clamp(0.96rem, 2.1dvh, 1.2rem);
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+    .hero-text p {
+      color: #64748b;
+      font-size: clamp(0.75rem, 1.6dvh, 0.88rem);
+      line-height: 1.25;
+    }
+
+    /* Grid Kotak-kotak Menu Beranda (3 kolom x 3 baris = 9 menu pas 1 layar) */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: clamp(7px, 1.2dvh, 12px);
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+    .grid-card {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: clamp(6px, 1dvh, 12px) 5px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(3px, 0.7dvh, 6px);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+      touch-action: manipulation;
+      text-align: center;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .grid-card:active { transform: translateY(3px); box-shadow: none; }
+    .grid-icon {
+      font-size: clamp(1.5rem, 3.6dvh, 2.3rem);
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+    }
+    .grid-title {
+      font-size: clamp(0.75rem, 1.75dvh, 1rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .grid-badge {
+      background: rgba(255,255,255,0.26);
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: clamp(0.6rem, 1.3dvh, 0.75rem);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Banner Pemberitahuan Instalasi Aplikasi */
+    .install-popup {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 480px;
+      background: #ffffff;
+      border: 3px solid #0284c7;
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: slideUp 0.35s ease;
+    }
+    .install-popup.tampil { display: flex; }
+    .install-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .install-header img {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      flex-shrink: 0;
+    }
+    .install-info h3 {
+      font-size: 1rem;
+      color: #0284c7;
+      margin-bottom: 2px;
+    }
+    .install-info p {
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.3;
+    }
+    .install-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-pasang {
+      flex: 1;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+    .btn-pasang:active { transform: translateY(2px); box-shadow: none; }
+    .btn-tutup-pasang {
+      background: #f1f5f9;
+      color: #475569;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .panduan-manual {
+      background: #f0f9ff;
+      border: 2px dashed #38bdf8;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #0369a1;
+      line-height: 1.35;
+      display: none;
+    }
+
+    /* Tombol menu panjang untuk halaman Pilih Level */
+    .menu-btn { 
+      width: 100%; 
+      border: none; 
+      border-radius: 18px; 
+      padding: 15px 16px; 
+      margin-bottom: 10px; 
+      color: #fff; 
+      font-size: 1.05rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      gap: 8px; 
+      box-shadow: 0 5px 0 rgba(0,0,0,0.18); 
+      touch-action: manipulation; 
+      text-align: left; 
+      text-decoration: none; 
+    }
+    .menu-btn:active { transform: translateY(3px); box-shadow: none; }
+    .badge-jumlah { background: rgba(255,255,255,0.28); padding: 4px 9px; border-radius: 10px; font-size: 0.78rem; white-space: nowrap; flex-shrink: 0; }
+
+    .bg-baca { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+    .bg-hitung { background: linear-gradient(135deg, #10b981, #34d399); }
+    .bg-hewan { background: linear-gradient(135deg, #f97316, #fb923c); }
+    .bg-bentuk { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+    .bg-susun { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+    .bg-memori { background: linear-gradient(135deg, #eab308, #facc15); color: #713f12; }
+    .bg-ngaji { background: linear-gradient(135deg, #14b8a6, #2dd4bf); }
+    .bg-sholat { background: linear-gradient(135deg, #6366f1, #818cf8); }
+    .bg-nalar { background: linear-gradient(135deg, #ec4899, #f472b6); }
+    .lvl-mudah { background: linear-gradient(135deg, #22c55e, #4ade80); }
+    .lvl-sedang { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .lvl-sulit { background: linear-gradient(135deg, #ef4444, #f87171); }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .bg-kembali { background: #ffffff; color: #475569; border: 2px solid #cbd5e1; padding: 7px 12px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #cbd5e1; touch-action: manipulation; }
+    .bg-kembali:active { transform: translateY(2px); box-shadow: none; }
+    .progress-wrap { background: #e2e8f0; height: 9px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { background: linear-gradient(90deg, #38bdf8, #22c55e); height: 100%; width: 0%; transition: width 0.3s ease; }
+    .btn-suara { background: #fef08a; color: #854d0e; border: 2px solid #facc15; padding: 9px 16px; border-radius: 50px; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin: 6px 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 3px 0 #eab308; touch-action: manipulation; }
+    .btn-suara:active { transform: translateY(2px); box-shadow: none; }
+    .visual-box { width: 100%; background: #f8fafc; border: 2px dashed #7dd3fc; border-radius: 18px; padding: 14px 10px; margin: 6px 0 12px; font-size: 2.3rem; line-height: 1.35; word-wrap: break-word; overflow-wrap: break-word; }
+    .suku-kata { font-size: 1.85rem; font-weight: 700; color: #e11d48; letter-spacing: 1px; display: block; margin-top: 4px; }
+    .math-big { font-size: 2.15rem; font-weight: 700; color: #059669; letter-spacing: 1px; }
+    .math-emoji { font-size: 1.35rem; display: block; margin-top: 6px; line-height: 1.4; }
+    .opsi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; width: 100%; }
+    .opsi-btn { width: 100%; background: #ffffff; border: 3px solid #cbd5e1; border-radius: 16px; padding: 14px 8px; font-size: 1.15rem; font-weight: 700; color: #1e293b; cursor: pointer; box-shadow: 0 4px 0 #cbd5e1; touch-action: manipulation; height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .opsi-btn:active { transform: translateY(3px); box-shadow: none; }
+    .benar { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; box-shadow: 0 4px 0 #22c55e !important; }
+    .salah { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; box-shadow: 0 4px 0 #ef4444 !important; }
+    .star-bar { font-size: 0.88rem; font-weight: 700; color: #d97706; background: #fef3c7; padding: 6px 10px; border-radius: 12px; border: 2px solid #fde68a; white-space: nowrap; }
+    .memori-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; width: 100%; }
+    .kartu-memori { aspect-ratio: 1; background: linear-gradient(135deg, #38bdf8, #0284c7); border: 2px solid #bae6fd; border-radius: 14px; font-size: 1.7rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; font-weight: 700; box-shadow: 0 3px 0 #0369a1; touch-action: manipulation; }
+    .kartu-memori.terbuka { background: #ffffff; border-color: #facc15; box-shadow: 0 3px 0 #eab308; }
+    .kartu-memori.cocok { background: #dcfce7; border-color: #22c55e; box-shadow: 0 3px 0 #16a34a; cursor: default; }
+    .kotak-jawaban { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px 0; min-height: 44px; }
+    .slot-huruf { width: 34px; height: 42px; border: 2px dashed #94a3b8; border-radius: 10px; font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: #f8fafc; color: #0284c7; }
+    .slot-huruf.terisi { border-style: solid; border-color: #38bdf8; background: #e0f2fe; }
+    .pilihan-huruf { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .btn-huruf { width: 42px; height: 42px; border-radius: 12px; border: 2px solid #f59e0b; background: #fef3c7; color: #b45309; font-size: 1.3rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #f59e0b; touch-action: manipulation; }
+    .btn-huruf:disabled { opacity: 0.35; cursor: default; box-shadow: none; transform: translateY(2px); }
+    .btn-aksi { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; border: none; padding: 13px 22px; border-radius: 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 0 #0369a1; touch-action: manipulation; }
+
+    @media (min-width: 680px) {
+      .container { max-width: 720px; }
+      .menu-grid { gap: 14px; }
+      .card { padding: 24px 20px; border-radius: 28px; }
+      .opsi-btn { font-size: 1.3rem; height: 64px; }
+      .slot-huruf { width: 46px; height: 52px; font-size: 1.7rem; }
+      .btn-huruf { width: 50px; height: 50px; font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body class="mode-beranda">
+  <header>
+    <h1>🌈 Dunia Edukasi Irsyad</h1>
+  </header>
+  <div class="container" id="app"></div>
+
+  <!-- Pemberitahuan Pasang Aplikasi (Muncul Maksimal 2x per Sesi jika Belum Terinstal) -->
+  <div class="install-popup" id="installPopup">
+    <div class="install-header">
+      <img src="irsyad.jpeg" alt="Ikon Aplikasi" onerror="this.style.display='none'" />
+      <div class="install-info">
+        <h3 id="installTitle">📲 Pasang Aplikasi Edukasi Irsyad</h3>
+        <p>Pasang di layar utama HP atau Laptop agar lebih cepat dibuka dan bisa dimainkan tanpa kuota internet!</p>
+      </div>
+    </div>
+    <div class="panduan-manual" id="panduanManual"></div>
+    <div class="install-actions">
+      <button class="btn-pasang" id="btnPasangSekarang">⬇️ Pasang Sekarang</button>
+      <button class="btn-tutup-pasang" id="btnTutupPasang">Nanti Saja</button>
+    </div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let audioCadangan = new Audio();
+    audioCadangan.preload = "auto";
+
+    function bukaKunciAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function mainkanEfek(jenis) {
+      bukaKunciAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (jenis === 'benar') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        osc.frequency.setValueAtTime(1046.50, now + 0.3);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      } else if (jenis === 'salah') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.3);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (jenis === 'klik') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+    }
+
+    function ucapkan(teks) {
+      bukaKunciAudio();
+      if (!teks) return;
+      try { audioCadangan.pause(); } catch (e) {}
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const daftarSuara = window.speechSynthesis.getVoices();
+          const suaraIndo =
+            daftarSuara.find(v => v.lang.toLowerCase().includes('id') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Gadis'))) ||
+            daftarSuara.find(v => v.lang.toLowerCase().includes('id'));
+
+          if (!isMobile || suaraIndo) {
+            const u = new SpeechSynthesisUtterance(teks);
+            u.lang = "id-ID";
+            if (suaraIndo) u.voice = suaraIndo;
+            u.rate = 0.96;
+            u.pitch = 1.05;
+            u.volume = 1.0;
+            u.onerror = () => putarSuaraOnline(teks);
+            window.speechSynthesis.speak(u);
+            return;
+          }
+        } catch (err) {}
+      }
+      putarSuaraOnline(teks);
+    }
+
+    function putarSuaraOnline(teks) {
+      try {
+        const bersih = teks.replace(/[^\w\s.,?!-]/gi, '').slice(0, 180);
+        audioCadangan.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=${encodeURIComponent(bersih)}`;
+        audioCadangan.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function acakArray(arr) {
+      const salinan = [...arr];
+      for (let i = salinan.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [salinan[i], salinan[j]] = [salinan[j], salinan[i]];
+      }
+      return salinan;
+    }
+
+    const dataMembacaMudah = [
+      ["🍎", "a - pel", "Apel", "Buah merah yang manis dan renyah"],
+      ["🐱", "ku - cing", "Kucing", "Hewan lucu yang suka mengeong"],
+      ["📘", "bu - ku", "Buku", "Benda untuk membaca cerita"],
+      ["⚽", "bo - la", "Bola", "Benda bulat untuk bermain"],
+      ["🚗", "mo - bil", "Mobil", "Kendaraan roda empat di jalan"],
+      ["🌹", "bu - nga", "Bunga", "Tumbuhan cantik dan harum"],
+      ["🐶", "an - jing", "Anjing", "Hewan yang suka menggonggong"],
+      ["🦆", "be - bek", "Bebek", "Hewan bersuara kwek kwek"],
+      ["🐔", "a - yam", "Ayam", "Hewan berkokok pagi hari"],
+      ["🐟", "i - kan", "Ikan", "Hewan yang berenang di air"],
+      ["🎒", "tas", "Tas", "Tempat menyimpan buku sekolah"],
+      ["👕", "ba - ju", "Baju", "Pakaian yang kita kenakan"],
+      ["🧢", "to - pi", "Topi", "Pelindung kepala dari panas"],
+      ["⏰", "jam", "Jam", "Benda penunjuk waktu"],
+      ["🥛", "su - su", "Susu", "Minuman putih menyehatkan"],
+      ["🍞", "ro - ti", "Roti", "Makanan empuk untuk sarapan"],
+      ["🥚", "te - lur", "Telur", "Makanan lonjong dari ayam"],
+      ["🎂", "ku - e", "Kue", "Makanan manis ulang tahun"],
+      ["🌙", "bu - lan", "Bulan", "Bersinar indah di malam hari"],
+      ["🏠", "ru - mah", "Rumah", "Tempat tinggal keluarga"],
+      ["🪑", "kur - si", "Kursi", "Tempat untuk kita duduk"],
+      ["🛏️", "ka - sur", "Kasur", "Tempat empuk untuk tidur"]
+    ];
+
+    const dataMembacaSedang = [
+      ["🍌", "pi - sang", "Pisang", "Buah panjang kuning kesukaan monyet"],
+      ["🍊", "je - ruk", "Jeruk", "Buah bulat oranye kaya vitamin"],
+      ["🍇", "ang - gur", "Anggur", "Buah kecil ungu yang manis"],
+      ["🍍", "na - nas", "Nanas", "Buah kuning bersisik bermahkota"],
+      ["🥭", "mang - ga", "Mangga", "Buah harum berdaging kuning"],
+      ["🥕", "wor - tel", "Wortel", "Sayuran oranye kesukaan kelinci"],
+      ["🌽", "ja - gung", "Jagung", "Sayuran kuning berbiji manis"],
+      ["🍅", "to - mat", "Tomat", "Buah merah bulat untuk sayur"],
+      ["🐰", "ke - lin - ci", "Kelinci", "Hewan bertelinga panjang suka melompat"],
+      ["🐘", "ga - jah", "Gajah", "Hewan besar berbelalai panjang"],
+      ["🦁", "si - nga", "Singa", "Raja hutan bersuara mengaum"],
+      ["🦒", "je - ra - pah", "Jerapah", "Hewan berleher sangat panjang"],
+      ["🐵", "mo - nyet", "Monyet", "Hewan lincah pemanjat pohon"],
+      ["🐝", "le - bah", "Lebah", "Serangga penghasil madu manis"],
+      ["🚲", "se - pe - da", "Sepeda", "Kendaraan roda dua yang dikayuh"],
+      ["🚂", "ke - re - ta", "Kereta", "Kendaraan panjang di atas rel"],
+      ["✈️", "pe - sa - wat", "Pesawat", "Kendaraan yang terbang di awan"],
+      ["🚢", "ka - pal", "Kapal", "Kendaraan besar berlayar di laut"],
+      ["✏️", "pen - sil", "Pensil", "Alat tulis kayu untuk menulis"],
+      ["👟", "se - pa - tu", "Sepatu", "Alas kaki saat berangkat sekolah"],
+      ["🐮", "sa - pi", "Sapi", "Hewan ternak penghasil susu segar"],
+      ["🐴", "ku - da", "Kuda", "Hewan gagah yang berlari kencang"]
+    ];
+
+    const dataMembacaSulit = [
+      ["🍉", "se - mang - ka", "Semangka", "Buah besar berkulit hijau berdaging merah"],
+      ["🍓", "stro - be - ri", "Stroberi", "Buah merah mungil berbintik manis"],
+      ["🐢", "ku - ra - ku - ra", "Kura-kura", "Hewan berjalan pelan membawa tempurung"],
+      ["🦋", "ku - pu - ku - pu", "Kupu-kupu", "Serangga bersayap indah di taman"],
+      ["☀️", "ma - ta - ha - ri", "Matahari", "Benda langit bersinar terang siang hari"],
+      ["🌈", "pe - la - ngi", "Pelangi", "Lengkungan warna-warni setelah hujan"],
+      ["🦖", "di - no - sau - rus", "Dinosaurus", "Hewan purba raksasa zaman dahulu"],
+      ["🐊", "bu - a - ya", "Buaya", "Reptil besar bergigi tajam di sungai"],
+      ["🐧", "pe - ngu - in", "Penguin", "Burung hitam putih di kutub salju"],
+      ["🐬", "lum - ba - lum - ba", "Lumba-lumba", "Mamalia laut cerdas suka melompat"],
+      ["🐙", "gu - ri - ta", "Gurita", "Hewan laut dengan delapan lengan"],
+      ["🦀", "ke - pi - ting", "Kepiting", "Hewan bercapit berjalan menyamping"],
+      ["☂️", "pa - yung", "Payung", "Pelindung tubuh saat hujan turun"],
+      ["⭐", "bin - tang", "Bintang", "Benda langit kecil berkelap-kelip"],
+      ["🚑", "am - bu - lan", "Ambulans", "Mobil khusus penolong orang sakit"],
+      ["🚁", "he - li - kop - ter", "Helikopter", "Pesawat berbaling-baling di atas"],
+      ["🌻", "ma - ta - ha - ri", "Bunga", "Tumbuhan kuning menghadap cahaya"],
+      ["🏫", "se - ko - lah", "Sekolah", "Tempat kita belajar bersama guru"],
+      ["🌳", "po - hon", "Pohon", "Tumbuhan besar berbatang kayu"],
+      ["🦉", "bu - rung han - tu", "Burung Hantu", "Burung bermata bulat terjaga malam"],
+      ["🦘", "ka - ngu - ru", "Kanguru", "Hewan melompat berkantong di perut"],
+      ["🦓", "ze - bra", "Zebra", "Hewan mirip kuda berbelang hitam putih"]
+    ];
+
+    function buatBankMembaca(lvl) {
+      const sumber = lvl === 'mudah' ? dataMembacaMudah : (lvl === 'sedang' ? dataMembacaSedang : dataMembacaSulit);
+      const semuaKata = sumber.map(item => item[2]);
+      return acakArray(sumber).slice(0, 20).map(([emoji, suku, jawaban, petunjuk]) => {
+        const pengecoh = acakArray(semuaKata.filter(k => k !== jawaban)).slice(0, 3);
+        const opsi = acakArray([jawaban, ...pengecoh]);
+        return {
+          tanya: `${petunjuk}. Ayo baca kata ini!`,
+          visual: `${emoji}<span class='suku-kata'>${suku}</span>`,
+          baca: `${petunjuk}. ${suku.replace(/-/g, ' ')}. Kata apakah ini?`,
+          opsi: opsi,
+          kunci: opsi.indexOf(jawaban)
+        };
+      });
+    }
+
+    const dataHewanMentah = [
+      ["🦁", "Singa", "Aku raja hutan dengan surai lebat dan suara mengaum!", "mudah"],
+      ["🐘", "Gajah", "Tubuhku besar, telingaku lebar, dan aku punya belalai panjang!", "mudah"],
+      ["🐱", "Kucing", "Aku hewan peliharaan lucu yang suka mengeong meong!", "mudah"],
+      ["🐶", "Anjing", "Aku sahabat manusia yang setia dan menggonggong guk guk!", "mudah"],
+      ["🐮", "Sapi", "Aku makan rumput, bersuara moo, dan menghasilkan susu!", "mudah"],
+      ["🐔", "Ayam", "Aku berkokok kukuruyuk membangunkanmu di pagi hari!", "mudah"],
+      ["🦆", "Bebek", "Paruhku pipih, kakiku berselaput, dan suaraku kwek kwek!", "mudah"],
+      ["🐰", "Kelinci", "Telingaku panjang, aku suka melompat dan makan wortel!", "mudah"],
+      ["🐵", "Monyet", "Aku suka bergelantungan di pohon dan makan pisang!", "mudah"],
+      ["🐟", "Ikan", "Aku hidup di dalam air dan berenang memakai sirip!", "mudah"],
+      ["🐸", "Katak", "Aku melompat di kolam dan bersuara teot teblung!", "mudah"],
+      ["🐝", "Lebah", "Aku terbang di bunga dan menghasilkan madu manis!", "mudah"],
+      ["🦋", "Kupu-kupu", "Sayapku warna-warni indah dan suka hinggap di bunga!", "mudah"],
+      ["🐎", "Kuda", "Aku bisa berlari sangat kencang dan ditunggangi!", "mudah"],
+      ["🐐", "Kambing", "Aku berjenggot, bertanduk kecil, dan bersuara embek!", "mudah"],
+      ["🐷", "Babi", "Hidungku pesek, tubuhku gemuk, dan ekorku melingkar!", "mudah"],
+      ["🐢", "Kura-kura", "Aku berjalan pelan membawa rumah tempurung di punggung!", "mudah"],
+      ["🐍", "Ular", "Tubuhku panjang tanpa kaki dan aku bergerak melata!", "mudah"],
+      ["🐜", "Semut", "Tubuhku kecil mungil tapi kuat mengangkat makanan!", "mudah"],
+      ["🐦", "Burung", "Aku punya sayap berbulu dan terbang bebas di langit!", "mudah"],
+      ["🦒", "Jerapah", "Leherku sangat panjang untuk makan daun di pucuk pohon!", "sedang"],
+      ["🦓", "Zebra", "Tubuhku mirip kuda dengan garis belang hitam dan putih!", "sedang"],
+      ["🐯", "Harimau", "Aku kucing besar bercorak loreng oranye dan hitam!", "sedang"],
+      ["🐼", "Panda", "Aku beruang lucu hitam putih yang suka makan bambu!", "sedang"],
+      ["🐨", "Koala", "Aku hewan berbulu abu-abu yang suka tidur memeluk pohon!", "sedang"],
+      ["🦘", "Kanguru", "Aku melompat tinggi membawa bayiku di kantong perut!", "sedang"],
+      ["🐑", "Domba", "Buluku tebal dan keriting seperti kapas yang lembut!", "sedang"],
+      ["🐧", "Penguin", "Aku burung hitam putih yang tinggal di kutub bersalju!", "sedang"],
+      ["🦉", "Burung Hantu", "Mataku bulat besar dan aku terjaga di malam hari!", "sedang"],
+      ["🐊", "Buaya", "Aku reptil besar bergigi tajam yang hidup di sungai!", "sedang"],
+      ["🐳", "Paus", "Aku hewan laut raksasa yang menyemburkan air dari punggung!", "sedang"],
+      ["🐬", "Lumba-lumba", "Aku hewan laut cerdas yang suka melompat bersahabat!", "sedang"],
+      ["🦀", "Kepiting", "Aku berjalan menyamping dan punya dua capit besar!", "sedang"],
+      ["🦈", "Hiu", "Aku ikan besar di lautan dengan sirip tajam di punggung!", "sedang"],
+      ["🦐", "Udang", "Tubuhku kecil melengkung dan aku hidup di air!", "sedang"],
+      ["🐌", "Siput", "Aku hewan bertubuh lunak yang membawa cangkang spiral!", "sedang"],
+      ["🐫", "Unta", "Aku hidup di padang pasir dan punya punuk di punggung!", "sedang"],
+      ["🦛", "Kuda Nil", "Tubuhku besar bulat dan aku suka berendam di sungai!", "sedang"],
+      ["🦏", "Badak", "Aku hewan besar berkulit tebal dengan cula di hidung!", "sedang"],
+      ["🐿️", "Tupai", "Ekorku berbulu lebat dan aku suka mengumpulkan kacang!", "sedang"],
+      ["🦚", "Merak", "Aku punya bulu ekor warna-warni indah saat mengembang!", "sulit"],
+      ["🦩", "Flamingo", "Aku burung merah muda yang suka berdiri dengan satu kaki!", "sulit"],
+      ["🦖", "Dinosaurus", "Aku hewan purba raksasa yang hidup jutaan tahun lalu!", "sulit"],
+      ["🐙", "Gurita", "Aku hidup di laut dan memiliki delapan lengan tentakel!", "sulit"],
+      ["🦞", "Lobster", "Aku udang laut besar berwarna merah dengan capit panjang!", "sulit"],
+      ["🐡", "Ikan Buntal", "Aku menggembungkan tubuhku seperti bola berduri saat terkejut!", "sulit"],
+      ["🐞", "Kepik", "Aku kumbang mungil berwarna merah dengan bintik hitam!", "sulit"],
+      ["🕷️", "Laba-laba", "Aku berkaki delapan dan pandai merajut jaring!", "sulit"],
+      ["🦔", "Landak", "Punggungku dipenuhi duri tajam untuk melindungi diri!", "sulit"],
+      ["🦅", "Elang", "Aku burung gagah bersayap lebar yang terbang sangat tinggi!", "sulit"],
+      ["🦇", "Kelelawar", "Aku hewan terbang yang tidur terbalik di siang hari!", "sulit"],
+      ["🦦", "Berang-berang", "Aku pandai berenang dan suka memakan ikan di sungai!", "sulit"],
+      ["🦥", "Kungkang", "Aku bergerak sangat lambat dan bergelantungan di dahan!", "sulit"],
+      ["🦙", "Llama", "Aku berleher panjang berbulu tebal dari pegunungan!", "sulit"],
+      ["🦫", "Biwara", "Gigiku kuat untuk menebang kayu membangun bendungan!", "sulit"],
+      ["🦨", "Sigung", "Aku berbulu hitam bergaris putih yang pandai membela diri!", "sulit"],
+      ["🦡", "Luwak", "Aku hewan malam gesit yang suka makan buah-buahan!", "sulit"],
+      ["🦭", "Anjing Laut", "Aku pandai berenang di laut dingin dan menepuk sirip!", "sulit"],
+      ["🦑", "Cumi-cumi", "Aku hidup di laut dan bisa menyemprotkan tinta hitam!", "sulit"],
+      ["🦂", "Kalajengking", "Aku bercapit dan punya ekor melengkung di belakang!", "sulit"]
+    ];
+
+    function buatBankHewan(lvl) {
+      const pool = dataHewanMentah.filter(h => h[3] === lvl);
+      const semuaHewan = dataHewanMentah.map(item => item[1]);
+      return acakArray(pool).slice(0, 20).map(([emoji, nama, ciri]) => {
+        const pengecoh = acakArray(semuaHewan.filter(h => h !== nama)).slice(0, 3);
+        const opsi = acakArray([nama, ...pengecoh]);
+        return {
+          tanya: `Tebak siapakah aku?`,
+          visual: `<span class="anim-bounce" style="font-size:3.8rem;">${emoji}</span><div style="font-size:0.95rem; color:#475569; margin-top:8px;">"${ciri}"</div>`,
+          baca: `Tebak hewan apakah aku? ${ciri}`,
+          opsi: opsi,
+          kunci: opsi.indexOf(nama)
+        };
+      });
+    }
+
+    const dataBentukMentah = [
+      ["🔴", "Lingkaran", "Bentuk bulat sempurna tanpa sudut ini adalah?", "mudah"],
+      ["🔺", "Segitiga", "Bentuk yang punya tiga sudut runcing adalah?", "mudah"],
+      ["🟦", "Persegi", "Bentuk kotak empat sisi sama panjang adalah?", "mudah"],
+      ["⭐", "Bintang", "Bentuk yang berkelip di langit malam adalah?", "mudah"],
+      ["❤️", "Hati", "Bentuk simbol kasih sayang warna merah ini adalah?", "mudah"],
+      ["🍌", "Kuning", "Buah pisang yang matang berwarna apa?", "mudah"],
+      ["🍓", "Merah", "Buah stroberi segar berwarna apa?", "mudah"],
+      ["🌿", "Hijau", "Daun segar di pohon berwarna apa?", "mudah"],
+      ["🐳", "Biru", "Air laut dan langit cerah berwarna apa?", "mudah"],
+      ["🍊", "Oranye", "Buah jeruk dan wortel berwarna apa?", "mudah"],
+      ["🍇", "Ungu", "Buah anggur berwarna apa?", "mudah"],
+      ["🍫", "Cokelat", "Kue cokelat dan batang kayu berwarna apa?", "mudah"],
+      ["⛄", "Putih", "Salju dingin dan kapas berwarna apa?", "mudah"],
+      ["⚽", "Lingkaran", "Bola sepak dan roda sepeda berbentuk apa?", "mudah"],
+      ["🍕", "Segitiga", "Potongan kue pizza biasanya berbentuk apa?", "mudah"],
+      ["💎", "Belah Ketupat", "Bentuk seperti layang-layang berkilau adalah?", "sedang"],
+      ["🌙", "Bulan Sabit", "Bentuk melengkung seperti bulan malam adalah?", "sedang"],
+      ["🥚", "Oval", "Bentuk lonjong seperti telur ayam disebut apa?", "sedang"],
+      ["🐼", "Hitam Putih", "Beruang panda memiliki bulu berwarna apa?", "sedang"],
+      ["🦩", "Merah Muda", "Burung flamingo dan bunga sakura berwarna apa?", "sedang"],
+      ["🐘", "Abu-abu", "Tubuh gajah yang besar berwarna apa?", "sedang"],
+      ["🚪", "Persegi Panjang", "Pintu rumah dan papan tulis berbentuk apa?", "sedang"],
+      ["🍉", "Merah Hijau", "Buah semangka kulit dan dagingnya berwarna apa?", "sedang"],
+      ["🚦", "Merah Kuning Hijau", "Lampu lalu lintas memiliki warna apa saja?", "sedang"],
+      ["🌈", "Tujuh Warna", "Pelangi indah di langit memiliki berapa warna?", "sulit"],
+      ["🛑", "Segi Delapan", "Rambu berhenti merah berbentuk segi berapa?", "sulit"],
+      ["🍯", "Segi Enam", "Sarang lebah madu tersusun dari segi berapa?", "sulit"],
+      ["🧊", "Kubus", "Es batu dan dadu mainan berbentuk bangun apa?", "sulit"],
+      ["⛺", "Limas", "Atap tenda kemah dan piramida berbentuk bangun apa?", "sulit"],
+      ["🥫", "Tabung", "Kaleng susu dan gelas minum berbentuk bangun apa?", "sulit"]
+    ];
+
+    function buatBankBentuk(lvl) {
+      let pool = dataBentukMentah.filter(x => x[3] === lvl);
+      while (pool.length < 20) pool = pool.concat(acakArray(dataBentukMentah));
+      const semuaJawaban = [...new Set(dataBentukMentah.map(x => x[1]))];
+      return acakArray(pool).slice(0, 20).map(([emoji, jawaban, tanya]) => {
+        const pengecoh = acakArray(semuaJawaban.filter(j => j !== jawaban)).slice(0, 3);
+        const opsi = acakArray([jawaban, ...pengecoh]);
+        return {
+          tanya: tanya,
+          visual: `<span class="anim-bounce" style="font-size:3.6rem;">${emoji}</span>`,
+          baca: tanya,
+          opsi: opsi,
+          kunci: opsi.indexOf(jawaban)
+        };
+      });
+    }
+
+    function buatBankBerhitung(lvl) {
+      const soalList = [];
+      const buah = ["🍎", "🍓", "🍊", "🍌", "⭐", "🎈", "🍩", "⚽", "🍬", "🚗"];
+      for (let i = 0; i < 20; i++) {
+        if (lvl === 'mudah') {
+          const a = Math.floor(Math.random() * 9) + 1;
+          const b = Math.floor(Math.random() * 9) + 1;
+          const hasil = a + b;
+          const ikon = buah[i % buah.length];
+          const opsi = buatOpsiAngka(hasil, 2, 20);
+          soalList.push({
+            tanya: `Hitung jumlah ${ikon} semuanya!`,
+            visual: `<div class="math-big">${a} + ${b} = ?</div><span class="math-emoji">${ikon.repeat(a)} + ${ikon.repeat(b)}</span>`,
+            baca: `Berapa hasil dari ${a} ditambah ${b}?`,
+            opsi: opsi,
+            kunci: opsi.indexOf(String(hasil))
+          });
+        } else if (lvl === 'sedang') {
+          const a = Math.floor(Math.random() * 30) + 10;
+          const b = Math.floor(Math.random() * 20) + 5;
+          const hasil = a + b;
+          const opsi = buatOpsiAngka(hasil, 15, 65);
+          soalList.push({
+            tanya: `Jagoan Berhitung! Berapa hasilnya?`,
+            visual: `<div class="math-big">${a} + ${b} = ?</div>`,
+            baca: `Berapa hasil dari ${a} ditambah ${b}?`,
+            opsi: opsi,
+            kunci: opsi.indexOf(String(hasil))
+          });
+        } else {
+          const hasil = Math.floor(Math.random() * 41) + 60;
+          const a = Math.floor(Math.random() * (hasil - 20)) + 15;
+          const b = hasil - a;
+          const opsi = buatOpsiAngka(hasil, 50, 100);
+          soalList.push({
+            tanya: `Tantangan Juara Super (Sampai 100)!`,
+            visual: `<div class="math-big">${a} + ${b} = ?</div>`,
+            baca: `Tantangan juara! Berapa hasil dari ${a} ditambah ${b}?`,
+            opsi: opsi,
+            kunci: opsi.indexOf(String(hasil))
+          });
+        }
+      }
+      return acakArray(soalList);
+    }
+
+    function buatOpsiAngka(benar, min, max) {
+      const setOpsi = new Set([benar]);
+      while (setOpsi.size < 4) {
+        const selisih = [1, -1, 2, -2, 5, -5, 10, -10][Math.floor(Math.random() * 8)];
+        const kandidat = benar + selisih;
+        if (kandidat >= min && kandidat <= max && kandidat !== benar) {
+          setOpsi.add(kandidat);
+        }
+      }
+      return acakArray(Array.from(setOpsi).map(String));
+    }
+
+    const bankSusunMudah = [
+      ["🍎", "APEL", "Buah merah yang manis"], ["⚽", "BOLA", "Mainan bulat untuk ditendang"],
+      ["🐟", "IKAN", "Hewan yang hidup di air"], ["🐔", "AYAM", "Hewan berkokok pagi hari"],
+      ["🐮", "SAPI", "Hewan penghasil susu"], ["🐴", "KUDA", "Hewan yang berlari cepat"],
+      ["🐍", "ULAR", "Hewan panjang tanpa kaki"], ["📘", "BUKU", "Tempat membaca cerita"],
+      ["🎒", "TAS", "Wadah buku sekolah"], ["👕", "BAJU", "Pakaian yang dipakai"],
+      ["🧢", "TOPI", "Pelindung kepala dari panas"], ["⏰", "JAM", "Penunjuk waktu di dinding"],
+      ["🥛", "SUSU", "Minuman putih menyehatkan"], ["🍞", "ROTI", "Makanan empuk sarapan"],
+      ["🎂", "KUE", "Makanan manis ulang tahun"], ["🚢", "KAPAL", "Kendaraan berlayar di laut"],
+      ["🏠", "RUMAH", "Tempat tinggal keluarga"], ["🪑", "KURSI", "Tempat untuk duduk"],
+      ["🛏️", "KASUR", "Tempat tidur yang empuk"], ["🌹", "BUNGA", "Tumbuhan cantik dan harum"]
+    ];
+
+    const bankSusunSedang = [
+      ["🐱", "KUCING", "Hewan lucu suka mengeong"], ["🚗", "MOBIL", "Kendaraan beroda empat"],
+      ["🦆", "BEBEK", "Hewan bersuara kwek kwek"], ["🐶", "ANJING", "Hewan suka menggonggong"],
+      ["🐘", "GAJAH", "Hewan besar berbelalai"], ["🦁", "SINGA", "Raja hutan yang gagah"],
+      ["🐸", "KATAK", "Hewan melompat di kolam"], ["🐝", "LEBAH", "Serangga penghasil madu"],
+      ["🍌", "PISANG", "Buah kuning panjang"], ["🍊", "JERUK", "Buah oranye segar"],
+      ["🍇", "ANGGUR", "Buah ungu kecil-kecil"], ["🥭", "MANGGA", "Buah manis harum"],
+      ["🍍", "NANAS", "Buah kuning bermahkota"], ["🥕", "WORTEL", "Sayuran oranye sehat"],
+      ["🌽", "JAGUNG", "Sayuran kuning berbiji"], ["🍅", "TOMAT", "Buah merah untuk sayur"],
+      ["🌙", "BULAN", "Bersinar di malam hari"], ["🥚", "TELUR", "Makanan lonjong dari ayam"],
+      ["🌳", "POHON", "Tumbuhan besar berdaun lebat"], ["🐼", "PANDA", "Beruang hitam putih pemakan bambu"]
+    ];
+
+    const bankSusunSulit = [
+      ["🐰", "KELINCI", "Hewan bertelinga panjang suka wortel"], ["🍉", "SEMANGKA", "Buah besar merah berair"],
+      ["✏️", "PENSIL", "Alat kayu untuk menulis"], ["👟", "SEPATU", "Alas kaki saat sekolah"],
+      ["🚲", "SEPEDA", "Kendaraan roda dua dikayuh"], ["🚂", "KERETA", "Kendaraan panjang di rel"],
+      ["✈️", "PESAWAT", "Kendaraan terbang di langit"], ["☀️", "MATAHARI", "Bersinar terang siang hari"],
+      ["🌈", "PELANGI", "Warna-warni setelah hujan"], ["☂️", "PAYUNG", "Pelindung saat turun hujan"],
+      ["🐧", "PENGUIN", "Burung hitam putih di salju"], ["🐬", "LUMBA", "Mamalia laut cerdas melompat"],
+      ["🐙", "GURITA", "Hewan laut berlengan delapan"], ["🦒", "JERAPAH", "Hewan berleher sangat panjang"],
+      ["🦓", "ZEBRA", "Kuda belang hitam putih"], ["🐊", "BUAYA", "Reptil besar di sungai"],
+      ["⭐", "BINTANG", "Berkelip indah di langit malam"], ["🐯", "HARIMAU", "Kucing besar loreng oranye hitam"],
+      ["🦘", "KANGURU", "Hewan melompat berkantong perut"], ["🦚", "MERAK", "Burung berekor indah mengembang"]
+    ];
+
+    let kategoriAktif = "", levelAktif = "", daftarSoal = [], nomor = 0, bintang = 0, sudahJawab = false;
+
+    function namaLevel(lvl) {
+      if (lvl === 'mudah') return "🌱 Pemula (Mudah)";
+      if (lvl === 'sedang') return "🚀 Jagoan (Sedang)";
+      return "🏆 Juara Super (Sulit)";
+    }
+
+    function evaluasiSuaraSkor(skor, total) {
+      if (skor >= Math.floor(total * 0.8)) {
+        return `Wih keren banget! Kamu dapat ${skor} dari ${total} bintang! Kamu memang Juara Super yang luar biasa hebat!`;
+      } else if (skor >= Math.floor(total * 0.5)) {
+        return `Mantap sekali! Kamu dapat ${skor} dari ${total} bintang! Sedikit lagi jadi juara super, ayo coba lagi!`;
+      } else {
+        return `Wah semangat ya! Kamu dapat ${skor} dari ${total} bintang! Yuk latihan lagi pasti kamu bisa jadi juara!`;
+      }
+    }
+
+    function aturModeLayar(isBeranda) {
+      if (isBeranda) {
+        document.body.classList.add("mode-beranda");
+      } else {
+        document.body.classList.remove("mode-beranda");
+      }
+    }
+
+    function tampilBeranda() {
+      aturModeLayar(true);
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById("app").innerHTML = `
+        <div class="hero-card">
+          <img src="irsyad.jpeg" alt="Foto Irsyad" class="hero-avatar anim-bounce" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23bae6fd%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 text-anchor=%22middle%22>👦</text></svg>'" />
+          <div class="hero-text">
+            <h2>Halo! Pilih Petualanganmu!</h2>
+            <p>Ayo bermain sambil belajar seru hari ini!</p>
+          </div>
+        </div>
+        <div class="menu-grid">
+          <a class="grid-card bg-ngaji" href="https://www.youtube.com/results?search_query=belajar+iqro+1+sampai+jilid+6" target="_blank">
+            <span class="grid-icon">📖</span>
+            <span class="grid-title">Iqro' Mengaji</span>
+            <span class="grid-badge">Video ▶️</span>
+          </a>
+          <a class="grid-card bg-sholat" href="https://www.youtube.com/results?search_query=video+panduan+tata+cara+sholat+lengkap+untuk+anak" target="_blank">
+            <span class="grid-icon">🕋</span>
+            <span class="grid-title">Belajar Sholat</span>
+            <span class="grid-badge">Video ▶️</span>
+          </a>
+          <a class="grid-card bg-nalar" href="https://ryanto23.github.io/ujinalar/" target="_blank">
+            <span class="grid-icon">💡</span>
+            <span class="grid-title">Uji Nalar</span>
+            <span class="grid-badge">Mulai ▶️</span>
+          </a>
+          <button class="grid-card bg-baca" onclick="pilihLevel('membaca', '🔤 Belajar Membaca')">
+            <span class="grid-icon">🔤</span>
+            <span class="grid-title">Belajar Membaca</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+          <button class="grid-card bg-hitung" onclick="pilihLevel('berhitung', '🔢 Berhitung Seru')">
+            <span class="grid-icon">🔢</span>
+            <span class="grid-title">Berhitung 1-100</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+          <button class="grid-card bg-hewan" onclick="pilihLevel('hewan', '🦁 Tebak Nama Hewan')">
+            <span class="grid-icon">🦁</span>
+            <span class="grid-title">Tebak Hewan</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+          <button class="grid-card bg-bentuk" onclick="pilihLevel('bentuk', '🎨 Bentuk & Warna')">
+            <span class="grid-icon">🎨</span>
+            <span class="grid-title">Bentuk & Warna</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+          <button class="grid-card bg-susun" onclick="pilihLevel('susun', '🧩 Susun Huruf Kata')">
+            <span class="grid-icon">🧩</span>
+            <span class="grid-title">Susun Huruf</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+          <button class="grid-card bg-memori" onclick="pilihLevel('memori', '🧠 Tebak Gambar Kembar')">
+            <span class="grid-icon">🧠</span>
+            <span class="grid-title">Gambar Kembar</span>
+            <span class="grid-badge">3 Level ▶️</span>
+          </button>
+        </div>`;
+    }
+
+    function pilihLevel(kat, judul) {
+      aturModeLayar(false);
+      mainkanEfek('klik');
+      ucapkan(`Pilih tingkatan level untuk ${judul.replace(/[^\w\s&()-]/gi, '')}`);
+      document.getElementById("app").innerHTML = `
+        <div class="top-bar">
+          <button class="bg-kembali" onclick="tampilBeranda()">⬅️ Menu Utama</button>
+        </div>
+        <div class="card">
+          <div style="font-size:2.8rem; margin-bottom:6px;" class="anim-bounce">🎯✨</div>
+          <h2 style="color:#0284c7; font-size:1.25rem; margin-bottom:4px;">${judul}</h2>
+          <p style="color:#64748b; font-size:0.9rem;">Pilih tingkat tantanganmu:</p>
+        </div>
+        <button class="menu-btn lvl-mudah" onclick="jalankanMode('${kat}', 'mudah')">
+          <span>🌱 Level Pemula (Mudah)</span><span class="badge-jumlah">Mulai ▶️</span>
+        </button>
+        <button class="menu-btn lvl-sedang" onclick="jalankanMode('${kat}', 'sedang')">
+          <span>🚀 Level Jagoan (Sedang)</span><span class="badge-jumlah">Mulai ▶️</span>
+        </button>
+        <button class="menu-btn lvl-sulit" onclick="jalankanMode('${kat}', 'sulit')">
+          <span>🏆 Level Juara Super (Sulit)</span><span class="badge-jumlah">Mulai ▶️</span>
+        </button>`;
+    }
+
+    function jalankanMode(kat, lvl) {
+      aturModeLayar(false);
+      mainkanEfek('klik');
+      kategoriAktif = kat;
+      levelAktif = lvl;
+      if (kat === 'susun') { mulaiSusunHuruf(lvl); return; }
+      if (kat === 'memori') { mulaiGameMemori(lvl); return; }
+
+      if (kat === 'membaca') daftarSoal = buatBankMembaca(lvl);
+      else if (kat === 'berhitung') daftarSoal = buatBankBerhitung(lvl);
+      else if (kat === 'hewan') daftarSoal = buatBankHewan(lvl);
+      else if (kat === 'bentuk') daftarSoal = buatBankBentuk(lvl);
+
+      nomor = 0; bintang = 0;
+      tampilSoal();
+    }
+
+    function tampilSoal() {
+      if (nomor >= daftarSoal.length) {
+        mainkanEfek('benar');
+        const pesanSkor = evaluasiSuaraSkor(bintang, daftarSoal.length);
+        ucapkan(pesanSkor);
+        document.getElementById("app").innerHTML = `
+          <div class="card">
+            <div style="font-size:3.8rem;" class="anim-bounce">${bintang >= Math.floor(daftarSoal.length * 0.8) ? '🏆🎉' : '🌟👏'}</div>
+            <h2 style="color:#0284c7; margin:8px 0;">Luar Biasa!</h2>
+            <p style="font-size:0.95rem; color:#475569; margin-bottom:10px;">${pesanSkor}</p>
+            <div class="star-bar" style="font-size:1.3rem; display:inline-block; margin-bottom:12px;">⭐ ${bintang} / ${daftarSoal.length} Bintang</div>
+            <br><button class="btn-aksi" onclick="jalankanMode('${kategoriAktif}', '${levelAktif}')">🔄 Main Lagi</button>
+            <br><br><button class="bg-kembali" onclick="tampilBeranda()">🏠 Kembali ke Menu</button>
+          </div>`;
+        return;
+      }
+
+      sudahJawab = false;
+      const s = daftarSoal[nomor];
+      const persen = Math.round(((nomor) / daftarSoal.length) * 100);
+      ucapkan(s.baca);
+
+      let opsiHTML = s.opsi.map((teks, idx) =>
+        `<button class="opsi-btn" id="opsi-${idx}" onclick="cekJawaban(${idx})">${teks}</button>`
+      ).join("");
+
+      document.getElementById("app").innerHTML = `
+        <div class="top-bar">
+          <button class="bg-kembali" onclick="tampilBeranda()">⬅️ Menu</button>
+          <div class="star-bar">⭐ ${bintang} | ${nomor + 1}/${daftarSoal.length}</div>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${persen}%"></div></div>
+        <div class="card">
+          <div style="font-size:0.82rem; font-weight:700; color:#0284c7; margin-bottom:4px;">${namaLevel(levelAktif)}</div>
+          <p style="font-size:1.05rem; font-weight:700; color:#334155; margin-bottom:4px;">${s.tanya}</p>
+          <button class="btn-suara" onclick="ucapkan('${s.baca.replace(/'/g, "")}')">🔊 Dengarkan Soal</button>
+          <div class="visual-box">${s.visual}</div>
+          <div class="opsi-grid">${opsiHTML}</div>
+        </div>`;
+    }
+
+    function cekJawaban(pilihan) {
+      if (sudahJawab) return;
+      const s = daftarSoal[nomor];
+      const btnPilih = document.getElementById("opsi-" + pilihan);
+
+      if (pilihan === s.kunci) {
+        sudahJawab = true;
+        btnPilih.classList.add("benar");
+        bintang++;
+        mainkanEfek('benar');
+        ucapkan("Benar sekali! Pintar!");
+        setTimeout(() => { nomor++; tampilSoal(); }, 1350);
+      } else {
+        btnPilih.classList.add("salah");
+        mainkanEfek('salah');
+        ucapkan("Ups, coba pilih jawaban lain ya!");
+      }
+    }
+
+    let daftarSusun = [], indexSusun = 0, jawabanSusun = [], hurufAcak = [];
+    function mulaiSusunHuruf(lvl) {
+      const sumber = lvl === 'mudah' ? bankSusunMudah : (lvl === 'sedang' ? bankSusunSedang : bankSusunSulit);
+      daftarSusun = acakArray(sumber).slice(0, 20);
+      indexSusun = 0; bintang = 0;
+      muatLevelSusun();
+    }
+
+    function muatLevelSusun() {
+      if (indexSusun >= daftarSusun.length) {
+        mainkanEfek('benar');
+        const pesanSkor = evaluasiSuaraSkor(bintang, daftarSusun.length);
+        ucapkan(pesanSkor);
+        document.getElementById("app").innerHTML = `
+          <div class="card">
+            <div style="font-size:3.8rem;" class="anim-bounce">🌟🎓</div>
+            <h2 style="color:#0284c7; margin:8px 0;">Jago Mengeja!</h2>
+            <p style="font-size:0.95rem; color:#475569; margin-bottom:10px;">${pesanSkor}</p>
+            <div class="star-bar" style="font-size:1.3rem; display:inline-block; margin-bottom:12px;">⭐ ${bintang} / ${daftarSusun.length} Bintang</div>
+            <br><button class="btn-aksi" onclick="mulaiSusunHuruf('${levelAktif}')">🔄 Main Lagi</button>
+            <br><br><button class="bg-kembali" onclick="tampilBeranda()">🏠 Kembali ke Menu</button>
+          </div>`;
+        return;
+      }
+      const [gambar, kata, petunjuk] = daftarSusun[indexSusun];
+      jawabanSusun = [];
+      hurufAcak = acakArray(kata.split("").map((h, i) => ({ huruf: h, id: i, dipakai: false })));
+      ucapkan(`Susun huruf untuk kata ${kata}. ${petunjuk}`);
+      renderSusunHuruf();
+    }
+
+    function renderSusunHuruf() {
+      const [gambar, kata, petunjuk] = daftarSusun[indexSusun];
+      let slotHTML = "";
+      for (let i = 0; i < kata.length; i++) {
+        const isi = jawabanSusun[i] ? jawabanSusun[i].huruf : "";
+        slotHTML += `<div class="slot-huruf ${isi ? 'terisi' : ''}">${isi}</div>`;
+      }
+      let tombolHTML = hurufAcak.map((obj, idx) =>
+        `<button class="btn-huruf" ${obj.dipakai ? 'disabled' : ''} onclick="pilihHuruf(${idx})">${obj.huruf}</button>`
+      ).join("");
+
+      document.getElementById("app").innerHTML = `
+        <div class="top-bar">
+          <button class="bg-kembali" onclick="tampilBeranda()">⬅️ Menu</button>
+          <div class="star-bar">⭐ ${bintang} | Kata ${indexSusun + 1}/${daftarSusun.length}</div>
+        </div>
+        <div class="card">
+          <div style="font-size:0.82rem; font-weight:700; color:#0284c7; margin-bottom:4px;">${namaLevel(levelAktif)}</div>
+          <p style="color:#475569; font-weight:700; font-size:1rem;">${petunjuk}</p>
+          <div class="visual-box" style="font-size:3.5rem; padding:10px;"><span class="anim-bounce">${gambar}</span></div>
+          <button class="btn-suara" onclick="ucapkan('${kata}. ${petunjuk}')">🔊 Dengar Petunjuk</button>
+          <div class="kotak-jawaban">${slotHTML}</div>
+          <div class="pilihan-huruf">${tombolHTML}</div>
+          <button class="bg-kembali" style="margin-top:12px;" onclick="hapusHuruf()">⌫ Hapus Huruf</button>
+        </div>`;
+    }
+
+    function pilihHuruf(idx) {
+      const [, kata] = daftarSusun[indexSusun];
+      if (jawabanSusun.length >= kata.length) return;
+      mainkanEfek('klik');
+      hurufAcak[idx].dipakai = true;
+      jawabanSusun.push(hurufAcak[idx]);
+      ucapkan(hurufAcak[idx].huruf);
+      renderSusunHuruf();
+
+      if (jawabanSusun.length === kata.length) {
+        const hasil = jawabanSusun.map(x => x.huruf).join("");
+        if (hasil === kata) {
+          bintang++;
+          mainkanEfek('benar');
+          ucapkan("Hebat! Ini adalah " + kata);
+          setTimeout(() => { indexSusun++; muatLevelSusun(); }, 1350);
+        } else {
+          mainkanEfek('salah');
+          ucapkan("Masih kurang tepat, yuk ulangi susunannya!");
+          setTimeout(() => { jawabanSusun = []; hurufAcak.forEach(h => h.dipakai = false); renderSusunHuruf(); }, 1150);
+        }
+      }
+    }
+
+    function hapusHuruf() {
+      if (jawabanSusun.length === 0) return;
+      mainkanEfek('klik');
+      const terakhir = jawabanSusun.pop();
+      terakhir.dipakai = false;
+      renderSusunHuruf();
+    }
+
+    let kartuMemori = [], kartuTerbuka = [], jumlahCocok = 0, targetPasang = 6, kunciKlikMemori = false;
+    function mulaiGameMemori(lvl) {
+      const semuaIkon = ["🐶", "🐱", "🐰", "🐼", "🦁", "🐸", "🐯", "🐵", "🐷", "🐮", "🐧", "🐢", "🐙", "🦋", "🐝", "🐳"];
+      targetPasang = lvl === 'mudah' ? 4 : (lvl === 'sedang' ? 6 : 8);
+      const ikonTerpilih = acakArray(semuaIkon).slice(0, targetPasang);
+      kartuMemori = acakArray([...ikonTerpilih, ...ikonTerpilih])
+        .map((emoji, index) => ({ id: index, emoji, terbuka: false, cocok: false }));
+      kartuTerbuka = []; jumlahCocok = 0; kunciKlikMemori = false;
+      ucapkan(`Ayo temukan ${targetPasang} pasang gambar hewan yang kembar!`);
+      renderMemori();
+    }
+
+    function renderMemori() {
+      let gridHTML = kartuMemori.map((k, idx) => {
+        let kelas = "kartu-memori", isi = "❓";
+        if (k.cocok) { kelas += " cocok"; isi = k.emoji; }
+        else if (k.terbuka) { kelas += " terbuka"; isi = k.emoji; }
+        return `<div class="${kelas}" onclick="klikKartuMemori(${idx})">${isi}</div>`;
+      }).join("");
+
+      document.getElementById("app").innerHTML = `
+        <div class="top-bar">
+          <button class="bg-kembali" onclick="tampilBeranda()">⬅️ Menu</button>
+          <div class="star-bar">🧠 Pasangan: ${jumlahCocok} / ${targetPasang}</div>
+        </div>
+        <div class="card">
+          <div style="font-size:0.82rem; font-weight:700; color:#0284c7; margin-bottom:4px;">${namaLevel(levelAktif)}</div>
+          <p style="color:#475569; font-weight:700; font-size:0.95rem;">Klik dua kartu untuk mencari hewan yang kembar!</p>
+          <div class="memori-grid">${gridHTML}</div>
+        </div>`;
+    }
+
+    function klikKartuMemori(idx) {
+      if (kunciKlikMemori) return;
+      const kartu = kartuMemori[idx];
+      if (kartu.terbuka || kartu.cocok) return;
+      mainkanEfek('klik');
+      kartu.terbuka = true;
+      kartuTerbuka.push(kartu);
+      renderMemori();
+
+      if (kartuTerbuka.length === 2) {
+        kunciKlikMemori = true;
+        const [k1, k2] = kartuTerbuka;
+        if (k1.emoji === k2.emoji) {
+          k1.cocok = true; k2.cocok = true; jumlahCocok++;
+          kartuTerbuka = []; kunciKlikMemori = false;
+          mainkanEfek('benar');
+          ucapkan("Yeay! Ketemu pasangannya!");
+          renderMemori();
+
+          if (jumlahCocok === targetPasang) {
+            setTimeout(() => {
+              const pesan = `Wih keren banget! Kamu berhasil menemukan semua ${targetPasang} pasangan hewan dengan ingatan super!`;
+              ucapkan(pesan);
+              document.getElementById("app").innerHTML = `
+                <div class="card">
+                  <div style="font-size:3.8rem;" class="anim-bounce">🧠✨</div>
+                  <h2 style="color:#0284c7; margin:8px 0;">Ingatan Juara Super!</h2>
+                  <p style="font-size:0.95rem; color:#475569; margin-bottom:12px;">${pesan}</p>
+                  <button class="btn-aksi" onclick="mulaiGameMemori('${levelAktif}')">🔄 Main Lagi (Hewan Baru)</button>
+                  <br><br><button class="bg-kembali" onclick="tampilBeranda()">🏠 Kembali ke Menu</button>
+                </div>`;
+            }, 900);
+          }
+        } else {
+          setTimeout(() => { k1.terbuka = false; k2.terbuka = false; kartuTerbuka = []; kunciKlikMemori = false; renderMemori(); }, 850);
+        }
+      }
+    }
+
+    tampilBeranda();
+
+    // ==========================================
+    // SISTEM INSTALASI PWA & PEMBERITAHUAN 2X
+    // ==========================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    let jumlahMunculNotif = 0;
+    const maksimalNotif = 2;
+
+    const popupEl = document.getElementById('installPopup');
+    const titleEl = document.getElementById('installTitle');
+    const panduanEl = document.getElementById('panduanManual');
+    const btnPasang = document.getElementById('btnPasangSekarang');
+    const btnTutup = document.getElementById('btnTutupPasang');
+
+    // Cek apakah aplikasi sudah dibuka dalam mode terinstal (standalone)
+    function sudahTerinstal() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    // Tangkap event instalasi otomatis dari browser (Chrome/Edge/Android/PC)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    // Jika instalasi berhasil, sembunyikan popup selamanya selama mode app
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      popupEl.classList.remove('tampil');
+    });
+
+    function tampilkanPemberitahuanInstall() {
+      if (sudahTerinstal() || jumlahMunculNotif >= maksimalNotif) return;
+
+      jumlahMunculNotif++;
+      titleEl.textContent = jumlahMunculNotif === 1
+        ? "📲 Pasang Aplikasi Edukasi Irsyad"
+        : "🔔 Pengingat: Pasang Aplikasinya Yuk!";
+
+      panduanEl.style.display = 'none';
+      popupEl.classList.add('tampil');
+    }
+
+    // Pemberitahuan ke-1 muncul 1,5 detik setelah aplikasi dibuka di browser
+    if (!sudahTerinstal()) {
+      setTimeout(() => {
+        tampilkanPemberitahuanInstall();
+      }, 1500);
+    }
+
+    // Tombol "Nanti Saja" -> tutup sementara, lalu jadwalkan pemberitahuan ke-2 (15 detik kemudian)
+    btnTutup.addEventListener('click', () => {
+      popupEl.classList.remove('tampil');
+      if (!sudahTerinstal() && jumlahMunculNotif < maksimalNotif) {
+        setTimeout(() => {
+          tampilkanPemberitahuanInstall();
+        }, 15000);
+      }
+    });
+
+    // Tombol "Pasang Sekarang"
+    btnPasang.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === 'accepted') {
+          popupEl.classList.remove('tampil');
+        }
+      } else {
+        // Panduan manual untuk Safari (iPhone/iPad) atau browser yang belum memicu prompt otomatis
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        panduanEl.style.display = 'block';
+        if (isIOS) {
+          panduanEl.innerHTML = "<strong>Cara pasang di iPhone/iPad:</strong><br>1. Ketuk ikon <strong>Bagikan (Share ⬆️)</strong> di bawah layar Safari.<br>2. Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.";
+        } else {
+          panduanEl.innerHTML = "<strong>Cara pasang di Browser:</strong><br>1. Ketuk ikon <strong>Menu (⋮)</strong> di pojok kanan atas browser.<br>2. Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
