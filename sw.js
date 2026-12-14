@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edukasi-irsyad-v3';
+const CACHE_NAME = 'edukasi-irsyad-v4';
 const ASSETS = [
   './',
   './index.html',
